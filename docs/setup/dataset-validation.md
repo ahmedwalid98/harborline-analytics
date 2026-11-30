@@ -3,7 +3,7 @@
 ## 1. Dataset build
 - Dataset size: Medium
 - Build status: Completed
-- Build duration: [actual duration]
+- Build duration: 1 hour
 
 ### Row counts per system
 
