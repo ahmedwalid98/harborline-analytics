@@ -7,13 +7,15 @@
 
 ### Row counts per system
 
-| Source system | Row count |
+| Source system | Row count per system |
 |---|---:|
-| WMS | 104,311 from Control Center|
+| WMS | 104,311 |
 | AX2012 | 112 |
 | IoT | 27,239 |
 | Salesforce | 37,487 |
 | Carrier systems | 7,890 |
+
+Note: The figures above were obtained from the simulator's Control Center. The order counts in Section 4 were obtained separately through database queries. The difference between these metrics has not yet been reconciled.
 
 ## 2. Database connectivity
 - Database: wms
@@ -22,13 +24,19 @@
 - Connection: Successful
 
 ## 3. First warehouse query
-- SQL executed: ```SELECT w.warehouse_code, w.time_zone, count(*) AS orders, max(o.received_ts) AS latest_local
+- SQL executed:
+ ```sql
+SELECT
+  w.warehouse_code,
+  w.time_zone, count(*) AS orders,
+  max(o.received_ts) AS latest_local
 FROM wms.order_header o
 JOIN wms.warehouse w USING (warehouse_id)
 GROUP BY 1, 2
 ORDER BY 1;
+```
 - Number of warehouses returned: 8
-- Warehouse time zones verified: Yes```
+- Warehouse time zones verified: Yes
 
 ## 4. Batch generation test
 - Order count before: 934,688
