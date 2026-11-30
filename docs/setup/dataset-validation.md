@@ -9,7 +9,7 @@
 
 | Source system | Row count |
 |---|---:|
-| WMS | 104,311 |
+| WMS | 104,311 from Control Center|
 | AX2012 | 112 |
 | IoT | 27,239 |
 | Salesforce | 37,487 |
@@ -22,13 +22,13 @@
 - Connection: Successful
 
 ## 3. First warehouse query
-- SQL executed: SELECT w.warehouse_code, w.time_zone, count(*) AS orders, max(o.received_ts) AS latest_local
+- SQL executed: ```SELECT w.warehouse_code, w.time_zone, count(*) AS orders, max(o.received_ts) AS latest_local
 FROM wms.order_header o
 JOIN wms.warehouse w USING (warehouse_id)
 GROUP BY 1, 2
 ORDER BY 1;
 - Number of warehouses returned: 8
-- Warehouse time zones verified: Yes
+- Warehouse time zones verified: Yes```
 
 ## 4. Batch generation test
 - Order count before: 934,688
