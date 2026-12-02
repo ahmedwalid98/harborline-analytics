@@ -11,6 +11,13 @@ The simulator that produces the source data lives in its own folder (`harborline
 |---|---|
 | `docs/adr/` | Architecture decision records, starting with `0001-platform.md` |
 | `docs/metrics/` | Every metric definition agreed, with its owner |
+| `docs/setup/` | Every setup step require |
+| `ingestion/` | Future data ingestion pipeline |
+| `transform/` | SQL transformation and code tests |
+| `tests/` | Automated data and code tests |
+| `orcherstratiom/` | Ocherstrate and monitored the pipeline|
+| `infra/` | Project infrasturcture |
+| `dashboards\` | Dashboards to see the metrics |
 
 Add `ingestion/`, `transform/`, `orchestration/`, `infra/`, `dashboards/` and `tests/` as the work needs them.
 
