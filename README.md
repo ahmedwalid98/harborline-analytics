@@ -66,3 +66,14 @@ requirements and release policies.
 
 See [CHANGELOG.md](CHANGELOG.md) for notable
 project changes.
+
+
+
+## Architecture Decision Records
+
+Significant architectural decisions are documented
+using Architecture Decision Records (ADRs).
+
+See the [ADR index](docs/adr/README.md) for
+decision history, status definitions and the
+ADR template.
