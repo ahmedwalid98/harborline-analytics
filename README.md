@@ -25,3 +25,35 @@ Add `ingestion/`, `transform/`, `orchestration/`, `infra/`, `dashboards/` and `t
 
 One branch per ticket (`feat/DATA-<n>-short-slug`), Conventional Commits carrying the ticket key, a pull request with
 self-review, and `main` protected. Secrets never go in this repository: pre-commit scans every commit.
+
+
+## Pre-commit hooks
+
+This repository uses pre-commit to enforce
+security and code-quality standards.
+
+### Installation
+
+After cloning the repository, run:
+
+```bash
+pip install pre-commit
+pre-commit install
+```
+
+### Run checks manually
+
+```bash
+pre-commit run --all-files
+```
+
+### Configured tools
+
+- Gitleaks: secret detection.
+- Ruff: Python linting and formatting.
+- SQLFluff: SQL linting.
+
+Hook versions are pinned in
+`.pre-commit-config.yaml`.
+
+Do not bypass hooks using `--no-verify`
