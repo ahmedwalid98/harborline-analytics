@@ -57,3 +57,12 @@ Hook versions are pinned in
 `.pre-commit-config.yaml`.
 
 Do not bypass hooks using `--no-verify`
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for
+branch naming, commit conventions, pull request
+requirements and release policies.
+
+See [CHANGELOG.md](CHANGELOG.md) for notable
+project changes.
