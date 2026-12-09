@@ -1,0 +1,17 @@
+defaults:
+  batch_size: 100000
+
+tables:
+  - schema: wms
+    name: warehouse
+    load_mode: full
+
+  - schema: wms
+    name: order_header
+    load_mode: full
+    columns: [order_id, order_nbr, owner_id, warehouse_id,
+            client_order_ref, order_type, channel, order_status,
+            priority, ordered_ts, received_ts, requested_ship_date,
+            carrier_service_id, ship_to_city, ship_to_state, ship_to_postal,
+            ship_to_country, is_residential, total_lines, total_units, cancel_reason,
+            create_ts, mod_ts, create_user, mod_user]
