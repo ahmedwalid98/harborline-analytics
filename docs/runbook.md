@@ -107,6 +107,221 @@ If a quota is exceeded:
 Do not upgrade to a paid plan without approval.
 
 
+WMS Historical Backfill — DATA-21
+
+Objective
+
+Perform the initial full historical load of WMS data into the production Bronze layer and load a smaller representative dataset into the development environment.
+
+Implementation
+
+The existing configuration-driven ingestion pipeline developed in DATA-20 was extended to support configurable target environments.
+
+The same ingestion pipeline is used for development and production without duplicating the ingestion logic.
+
+Environment Configuration
+
+Environment
+
+Target catalog
+
+Data scope
+
+Development
+
+harborline_dev
+
+Representative subset
+
+Production
+
+harborline_prod
+
+Full historical dataset
+
+Development Subset
+
+Selected tables: [Enter tables]
+
+Selected data range: [Enter range]
+
+Selection strategy: [Explain how records were selected]
+
+Reason: Reduce storage and compute consumption while providing sufficient data for development and testing.
+
+Production Backfill Results
+
+Tables were processed in the following order: [Enter loading order].
+
+Table
+
+Source rows
+
+Landed rows
+
+Duration
+
+Data size
+
+Status
+
+warehouse
+
+—
+
+—
+
+—
+
+—
+
+—
+
+owner
+
+—
+
+—
+
+—
+
+—
+
+—
+
+sys_release
+
+—
+
+—
+
+—
+
+—
+
+—
+
+order_header
+
+—
+
+—
+
+—
+
+—
+
+—
+
+order_line
+
+—
+
+—
+
+—
+
+—
+
+—
+
+Resource Consumption
+
+Metric
+
+Result
+
+Total execution duration
+
+—
+
+Total source data size
+
+—
+
+Total staged Parquet size
+
+—
+
+Total Bronze data size
+
+—
+
+Peak local memory usage
+
+—
+
+Peak local CPU utilization
+
+—
+
+Compute or credits consumed
+
+—
+
+Quota before execution
+
+—
+
+Quota after execution
+
+—
+
+Failure Recovery and Idempotency
+
+The pipeline uses a unique run ID and a manifest to track completed extractions.
+
+When an existing run ID is supplied, the pipeline reuses the previously staged data rather than extracting the same dataset again.
+
+Bronze loading uses the run ID to prevent duplicate ingestion of the same completed batch.
+
+Test scenario
+
+Expected result
+
+Actual result
+
+Initial execution
+
+All expected records loaded
+
+—
+
+Retry with the same run ID
+
+No duplicate records
+
+—
+
+Interrupted backfill
+
+Completed extraction reused
+
+—
+
+Source-to-target reconciliation
+
+Row counts match
+
+—
+
+Environment isolation
+
+Data lands in the selected environment
+
+—
+
+Limitations
+
+Platform: Databricks Free Edition.
+
+Compute monitoring limitations: [Describe unavailable metrics, if any].
+
+Known pipeline limitations: [Enter any remaining limitations].
+
+Conclusion
+
+[Summarize whether the backfill completed successfully, whether all row counts were reconciled, and whether restartability was verified.]
 ### References
 
 - https://docs.databricks.com/aws/en/getting-started/free-edition-limitations
