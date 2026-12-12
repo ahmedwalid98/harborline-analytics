@@ -1,9 +1,105 @@
 defaults:
   batch_size: 100000
 
+target: prod
+
 tables:
+
+  - schema: wms
+    name: owner_warehouse
+    load_mode: full
+
+  - schema: wms
+    name: sys_release
+    load_mode: full
+
+  - schema: wms
+    name: carrier_service
+    load_mode: full
+
   - schema: wms
     name: warehouse
+    load_mode: full
+
+  - schema: wms
+    name: carrier
+    load_mode: full
+
+  - schema: wms
+    name: zone
+    load_mode: full
+
+  - schema: wms
+    name: owner
+    load_mode: full
+
+  - schema: wms
+    name: app_user
+    load_mode: full
+
+  - schema: wms
+    name: billing_rate
+    load_mode: full
+
+  - schema: wms
+    name: location
+    load_mode: full
+
+  - schema: wms
+    name: asn_header
+    load_mode: full
+
+  - schema: wms
+    name: receipt_header
+    load_mode: full
+
+  - schema: wms
+    name: material_uom
+    load_mode: full
+
+  - schema: wms
+    name: material
+    load_mode: full
+
+  - schema: wms
+    name: inventory
+    load_mode: full
+
+  - schema: wms
+    name: return_line
+    load_mode: full
+
+
+  - schema: wms
+    name: return_header
+    load_mode: full
+
+  - schema: wms
+    name: cycle_count
+    load_mode: full
+
+  - schema: wms
+    name: asn_line
+    load_mode: full
+
+  - schema: wms
+    name: receipt_line
+    load_mode: full
+
+  - schema: wms
+    name: license_plate
+    load_mode: full
+
+  - schema: wms
+    name: shipment_carton
+    load_mode: full
+
+  - schema: wms
+    name: shipment
+    load_mode: full
+
+  - schema: wms
+    name: task
     load_mode: full
 
   - schema: wms
@@ -15,3 +111,16 @@ tables:
             carrier_service_id, ship_to_city, ship_to_state, ship_to_postal,
             ship_to_country, is_residential, total_lines, total_units, cancel_reason,
             create_ts, mod_ts, create_user, mod_user]
+
+
+  - schema: wms
+    name: billing_record
+    load_mode: full
+
+  - schema: wms
+    name: order_line
+    load_mode: full
+
+  - schema: wms
+    name: inventory_txn
+    load_mode: full

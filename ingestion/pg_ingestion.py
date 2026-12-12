@@ -166,8 +166,8 @@ def execute_sql(w, query):
     return response
 
 
-def load_bronze(w, source, schema, name):
-    target = f"harborline_dev.bronze.{schema}_{name}"
+def load_bronze(w, source, env, schema, name):
+    target = f"harborline_{env}.bronze.{schema}_{name}"
 
     create_query = f"""
         CREATE TABLE IF NOT EXISTS {target}
@@ -201,10 +201,10 @@ def load_bronze(w, source, schema, name):
     return execute_sql(w, merge_query)
 
 
-def validate_load(w, source_count, schema, name, run_id):
+def validate_load(w, source_count, env, schema, name, run_id):
     query = f"""
         SELECT COUNT(*)
-        FROM harborline_dev.bronze.{schema}_{name}
+        FROM harborline_{env}.bronze.{schema}_{name}
         WHERE _run_id = '{run_id}'
     """
 
@@ -309,11 +309,11 @@ def stage_table(w, table, defaults, run_id, staging_path):
     }
 
 
-def ingest_table(w, table, defaults, run_id):
+def ingest_table(w, table, env, defaults, run_id):
     schema = table["schema"]
     name = table["name"]
 
-    run_path = f"/Volumes/harborline_dev/bronze/staging/{schema}_{name}/{run_id}"
+    run_path = f"/Volumes/harborline_{env}/bronze/staging/{schema}_{name}/{run_id}"
 
     manifest_path = f"{run_path}/manifest.json"
 
@@ -344,11 +344,12 @@ def ingest_table(w, table, defaults, run_id):
     source = f"{manifest['staging_path']}/*.parquet"
 
     if manifest["source_count"] > 0:
-        load_bronze(w, source, schema, name)
+        load_bronze(w, source, env, schema, name)
 
     validate_load(
         w,
         manifest["source_count"],
+        env,
         schema,
         name,
         run_id,
@@ -367,7 +368,7 @@ def main():
     w = WorkspaceClient()
 
     for table in config["tables"]:
-        ingest_table(w, table, config["defaults"], run_id)
+        ingest_table(w, table, config["target"], config["defaults"], run_id)
     logger.info("Ingestion run %s completed", run_id)
 
 
