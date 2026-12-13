@@ -19,7 +19,7 @@ tables:
 
   - schema: wms
     name: warehouse
-    load_mode: full
+    load_mode: incremental
 
   - schema: wms
     name: carrier
@@ -88,23 +88,23 @@ tables:
 
   - schema: wms
     name: license_plate
-    load_mode: full
+    load_mode: incremental
 
   - schema: wms
     name: shipment_carton
-    load_mode: full
+    load_mode: incremental
 
   - schema: wms
     name: shipment
-    load_mode: full
+    load_mode: incremental
 
   - schema: wms
     name: task
-    load_mode: full
+    load_mode: incremental
 
   - schema: wms
     name: order_header
-    load_mode: full
+    load_mode: incremental
     columns: [order_id, order_nbr, owner_id, warehouse_id,
             client_order_ref, order_type, channel, order_status,
             priority, ordered_ts, received_ts, requested_ship_date,
@@ -115,12 +115,12 @@ tables:
 
   - schema: wms
     name: billing_record
-    load_mode: full
+    load_mode: incremental
 
   - schema: wms
     name: order_line
-    load_mode: full
+    load_mode: parent_incremental
 
   - schema: wms
     name: inventory_txn
-    load_mode: full
+    load_mode: parent_incremental
