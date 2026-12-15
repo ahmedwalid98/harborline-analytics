@@ -10,6 +10,7 @@ dependencies = [
     "pyarrow>=26.0.1",
     "python-dotenv>=1.2.4",
     "pyyaml>=6.0.4",
+    "tzdata>=2026.6",
 ]
 
 [dependency-groups]
