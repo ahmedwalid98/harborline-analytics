@@ -17,7 +17,8 @@ tables:
 #    name: carrier_service
 #    load_mode: full
 
-  - schema: wms
+  - database: wms
+    schema: wms
     name: warehouse
     load_mode: full
 
@@ -32,12 +33,13 @@ tables:
  # - schema: wms
  #   name: owner
  #   load_mode: full
-
-  - schema: wms
+  - database: wms
+    schema: wms
     name: app_user
     load_mode: full
 
-  - schema: wms
+  - database: wms
+    schema: wms
     name: billing_rate
     load_mode: full
 
@@ -125,8 +127,8 @@ tables:
 #    hashed_columns: "*"
 #    overlap_minutes: 30
 #    columns: "*"
-
-  - schema: wms
+  - database: wms
+    schema: wms
     name: order_header
     load_mode: incremental
     columns: [order_id, order_nbr, owner_id, warehouse_id,
@@ -144,7 +146,8 @@ tables:
 
 
 
-  - schema: wms
+  - database: wms
+    schema: wms
     name: billing_record
     load_mode: incremental
     watermark_column: mod_ts
@@ -161,3 +164,30 @@ tables:
 #  - schema: wms
 #    name: inventory_txn
 #    load_mode: parent_incremental
+
+  - database: ax2012
+    schema: dbo
+    name: custtable
+    load_mode: full
+    columns: "*"
+    relation:
+      schema: dbo
+      related_table: dirpartytable
+      source_key: party
+      related_key: recid
+      join_type: left
+      columns:
+        name: customer_name
+
+
+salesforce:
+  api_version: "v67.0"
+  objects:
+    - database: salesforce
+      name: Account
+      load_mode: full
+      columns:
+        - Id
+        - Name
+        - WMS_Owner_Code__c
+        - ERP_Account_Number__c
