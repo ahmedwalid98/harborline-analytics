@@ -690,6 +690,82 @@ class BaseIngestion(ABC):
             raise ValueError(f"Invalid load mode: {load_mode}")
 
     # ============================================================
+    # Ingestion run tracking
+    # ============================================================
+    def ensure_ingestion_runs_table(self):
+        target = f"harborline_{self.env}.bronze.ingestion_runs"
+
+        self.execute_sql(
+            f"""
+            CREATE TABLE IF NOT EXISTS {target} (
+                run_id STRING NOT NULL,
+                source_database STRING NOT NULL,
+                source_table STRING NOT NULL,
+                scope_id STRING NOT NULL,
+                load_mode STRING NOT NULL,
+                source_count BIGINT NOT NULL,
+                extracted_count BIGINT NOT NULL,
+                ingested_at TIMESTAMP NOT NULL,
+                completed_at TIMESTAMP NOT NULL,
+                manifest_path STRING NOT NULL,
+                status STRING NOT NULL
+            )
+            USING DELTA
+            COMMENT 'Validated ingestion run completion records'
+            """
+        )
+
+        return target
+
+    def publish_successful_run(
+        self,
+        database,
+        name,
+        scope,
+        run_id,
+        manifest,
+        manifest_path,
+    ):
+        target = self.ensure_ingestion_runs_table()
+
+        self.execute_sql(
+            f"""
+            MERGE INTO {target} AS t
+            USING (
+                SELECT
+                    {self.literal(run_id)} AS run_id,
+                    {self.literal(database)} AS source_database,
+                    {self.literal(name)} AS source_table,
+                    {self.literal(scope)} AS scope_id,
+                    {self.literal(manifest["load_mode"])} AS load_mode,
+                    {manifest["source_count"]} AS source_count,
+                    {manifest["extracted_count"]} AS extracted_count,
+                    CAST(
+                        {self.literal(manifest["ingested_at"])}
+                        AS TIMESTAMP
+                    ) AS ingested_at,
+                    CURRENT_TIMESTAMP() AS completed_at,
+                    {self.literal(manifest_path)} AS manifest_path,
+                    'SUCCESS' AS status
+            ) AS s
+            ON t.source_database = s.source_database
+            AND t.source_table = s.source_table
+            AND t.scope_id = s.scope_id
+            AND t.run_id = s.run_id
+            WHEN NOT MATCHED THEN
+                INSERT *
+            """
+        )
+
+        self.logger.info(
+            "Ingestion success published: %s.%s scope=%s run_id=%s",
+            database,
+            name,
+            scope,
+            run_id,
+        )
+
+    # ============================================================
     # Source-specific interface
     # ============================================================
 

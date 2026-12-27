@@ -1024,6 +1024,15 @@ class PostgresIngestion(BaseIngestion):
                 scope_id=scope,
             )
 
+        self.publish_successful_run(
+            database=database,
+            name=name,
+            scope=scope,
+            run_id=run_id,
+            manifest=manifest,
+            manifest_path=manifest_path,
+        )
+
         self.logger.info(
             "Completed %s scope %s: %s extracted",
             target,

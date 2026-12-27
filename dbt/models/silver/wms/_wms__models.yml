@@ -1,0 +1,1315 @@
+version: 2
+
+models:
+  - name: stg_wms_warehouse
+    description: >
+      One current record per warehouse, selected from the latest
+      successful WMS warehouse snapshot. Original local timestamps
+      are preserved, and UTC timestamps are populated only when
+      conversion is unambiguous.
+
+    columns:
+      - name: warehouse_id
+        description: Unique identifier of the warehouse.
+        data_tests:
+          - unique
+          - not_null
+
+      - name: warehouse_code
+        description: Business code identifying the warehouse.
+
+      - name: warehouse_name
+        description: Name of the warehouse.
+
+      - name: address1
+        description: Primary street address of the warehouse.
+
+      - name: city
+        description: City where the warehouse is located.
+
+      - name: state_prov
+        description: State or province where the warehouse is located.
+
+      - name: postal_code
+        description: Postal code of the warehouse address.
+
+      - name: country_code
+        description: Country code of the warehouse location.
+
+      - name: time_zone
+        description: >
+          IANA time zone of the warehouse, used to convert
+          local WMS timestamps to UTC.
+        data_tests:
+          - not_null
+
+      - name: weight_uom
+        description: Default unit of measurement for weight at the warehouse.
+
+      - name: dim_uom
+        description: Default unit of measurement for dimensions at the warehouse.
+
+      - name: is_active
+        description: Indicates whether the warehouse is active.
+
+      - name: opened_date
+        description: Date the warehouse opened.
+
+      - name: created_at_local
+        description: Original warehouse creation timestamp in local time.
+
+      - name: created_at_utc
+        description: >
+          Warehouse creation timestamp converted to UTC.
+          NULL when the source timestamp is missing or cannot
+          be reliably converted.
+
+      - name: created_at_timezone_status
+        description: >
+          Outcome of converting the warehouse creation timestamp
+          from local time to UTC.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - source_null
+                  - unknown_timezone
+                  - unsupported_timezone
+                  - nonexistent_local_time
+                  - ambiguous_local_time
+                  - converted
+
+      - name: updated_at_local
+        description: Original warehouse modification timestamp in local time.
+
+      - name: updated_at_utc
+        description: >
+          Warehouse modification timestamp converted to UTC.
+          NULL when the source timestamp is missing or cannot
+          be reliably converted.
+
+      - name: updated_at_timezone_status
+        description: >
+          Outcome of converting the warehouse modification timestamp
+          from local time to UTC.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - source_null
+                  - unknown_timezone
+                  - unsupported_timezone
+                  - nonexistent_local_time
+                  - ambiguous_local_time
+                  - converted
+
+      - name: _run_id
+        description: >
+          Identifier of the successful Bronze ingestion run
+          from which the record was selected.
+        data_tests:
+          - not_null
+
+      - name: _ingested_at
+        description: >
+          UTC extraction start timestamp recorded during Bronze
+          ingestion and preserved for data lineage.
+        data_tests:
+          - not_null
+  - name: stg_wms_zone
+
+    description: >
+      One current record per warehouse zone, selected from the
+      latest successful WMS zone snapshot. Includes zone
+      classification, temperature limits, operational status,
+      and standardized audit timestamps.
+    columns:
+      - name: zone_id
+        description: Source system identifier for the warehouse zone.
+        data_tests:
+          - unique
+          - not_null
+
+      - name: warehouse_id
+        description: Identifier of the warehouse associated with the zone.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_wms_warehouse')
+                field: warehouse_id
+
+      - name: zone_code
+        description: Business code identifying the zone.
+
+      - name: zone_type
+        description: Classification of the warehouse zone.
+
+      - name: temp_min_c
+        description: Minimum temperature limit in degrees Celsius.
+
+      - name: temp_max_c
+        description: Maximum temperature limit in degrees Celsius.
+
+      - name: is_active
+        description: Indicates whether the zone is active.
+
+      - name: created_at_local
+        description: Record creation timestamp in local warehouse time.
+
+      - name: created_at_utc
+        description: >
+          Zone creation timestamp converted to UTC.
+          NULL when the source timestamp is missing or cannot
+          be reliably converted.
+
+      - name: created_at_timezone_status
+        description: >
+          Outcome of converting the warehouse creation timestamp
+          from local time to UTC.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - source_null
+                  - unknown_timezone
+                  - unsupported_timezone
+                  - nonexistent_local_time
+                  - ambiguous_local_time
+                  - converted
+
+      - name: updated_at_local
+        description: Last modification timestamp in local warehouse time.
+
+      - name: updated_at_utc
+        description: >
+          Zone modification timestamp converted to UTC.
+          NULL when the source timestamp is missing or cannot
+          be reliably converted.
+
+      - name: updated_at_timezone_status
+        description: >
+          Outcome of converting the warehouse modification timestamp
+          from local time to UTC.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - source_null
+                  - unknown_timezone
+                  - unsupported_timezone
+                  - nonexistent_local_time
+                  - ambiguous_local_time
+                  - converted
+
+      - name: source_timezone
+        description: Time zone inherited from the associated warehouse.
+
+      - name: _run_id
+        description: Identifier of the Bronze ingestion run.
+        data_tests:
+          - not_null
+
+      - name: _ingested_at
+        description: UTC extraction start timestamp recorded during ingestion.
+        data_tests:
+          - not_null
+
+  - name: stg_wms_location
+    description: >
+      Current WMS storage locations from the latest successful
+      full Bronze snapshot, with warehouse-based timestamp resolution.
+
+    columns:
+      - name: location_id
+        description: Unique identifier of the storage location.
+        data_tests:
+          - unique
+          - not_null
+
+      - name: warehouse_id
+        description: Identifier of the warehouse containing the location.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_wms_warehouse')
+                field: warehouse_id
+
+      - name: zone_id
+        description: Identifier of the zone containing the location.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_wms_zone')
+                field: zone_id
+
+      - name: location_code
+        description: Business code identifying the storage location.
+
+      - name: aisle
+        description: Aisle within the warehouse.
+
+      - name: bay
+        description: Storage rack section within the aisle.
+
+      - name: level
+        description: Vertical storage level.
+
+      - name: position
+        description: Storage position within the rack level.
+
+      - name: location_type
+        description: Classification of the storage location.
+
+      - name: max_weight
+        description: Maximum supported weight in the source unit.
+
+      - name: max_volume
+        description: Maximum supported volume in the source unit.
+
+      - name: is_active
+        description: Indicates whether the location is active.
+
+      - name: source_timezone
+        description: Time zone obtained from the associated warehouse.
+
+      - name: created_at_local
+        description: Original local location creation timestamp.
+
+      - name: created_at_utc
+        description: Location creation timestamp converted to UTC when resolvable.
+
+      - name: created_at_timezone_status
+        description: Result of resolving the creation timestamp.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - converted
+                  - source_null
+                  - unknown_timezone
+                  - unsupported_timezone
+                  - nonexistent_local_time
+                  - ambiguous_local_time
+
+      - name: updated_at_local
+        description: Original local location modification timestamp.
+
+      - name: updated_at_utc
+        description: Location modification timestamp converted to UTC when resolvable.
+
+      - name: updated_at_timezone_status
+        description: Result of resolving the modification timestamp.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - converted
+                  - source_null
+                  - unknown_timezone
+                  - unsupported_timezone
+                  - nonexistent_local_time
+                  - ambiguous_local_time
+
+      - name: _run_id
+        description: Identifier of the source ingestion run.
+        data_tests:
+          - not_null
+
+      - name: _ingested_at
+        description: Bronze ingestion timestamp.
+        data_tests:
+          - not_null
+  - name: stg_wms_owner
+    description: Current WMS owner records; source types enforced.
+    columns:
+    - name: owner_id
+      data_tests:
+      - not_null
+      - unique
+    - name: owner_code
+    - name: owner_name
+    - name: owner_status
+    - name: vertical
+    - name: erp_account_nbr
+    - name: billing_currency
+    - name: primary_warehouse_id
+    - name: contact_name
+    - name: contact_email
+    - name: go_live_date
+    - name: created_at_local
+    - name: created_at_utc
+    - name: created_at_timezone_status
+      data_tests:
+      - not_null
+      - accepted_values:
+          arguments:
+            values: &id001
+            - converted
+            - source_null
+            - unknown_timezone
+            - unsupported_timezone
+            - nonexistent_local_time
+            - ambiguous_local_time
+    - name: updated_at_local
+    - name: updated_at_utc
+    - name: updated_at_timezone_status
+      data_tests:
+      - not_null
+      - accepted_values:
+          arguments:
+            values: *id001
+    - name: create_user
+    - name: mod_user
+    - name: source_timezone
+    - name: _run_id
+      data_tests:
+      - not_null
+    - name: _ingested_at
+      data_tests:
+      - not_null
+  - name: stg_wms_owner_warehouse
+    description: Current WMS owner_warehouse records; source types enforced.
+    columns:
+    - name: owner_id
+    - name: warehouse_id
+    - name: active_from
+    - name: active_to
+    - name: _run_id
+      data_tests:
+      - not_null
+    - name: _ingested_at
+      data_tests:
+      - not_null
+  - name: stg_wms_material
+    description: Current WMS material records; source types enforced.
+    columns:
+    - name: material_id
+      data_tests:
+      - not_null
+      - unique
+    - name: owner_id
+    - name: sku
+    - name: description
+    - name: upc
+    - name: base_uom
+    - name: unit_weight
+    - name: weight_uom
+    - name: unit_length
+    - name: unit_width
+    - name: unit_height
+    - name: dim_uom
+    - name: case_qty
+    - name: cases_per_pallet
+    - name: is_lot_controlled
+    - name: is_serial_controlled
+    - name: shelf_life_days
+    - name: temp_class
+    - name: hazmat_class
+    - name: unit_value
+    - name: country_of_origin
+    - name: hs_code
+    - name: material_status
+    - name: created_at_local
+    - name: created_at_utc
+    - name: created_at_timezone_status
+      data_tests:
+      - not_null
+      - accepted_values:
+          arguments:
+            values: *id001
+    - name: updated_at_local
+    - name: updated_at_utc
+    - name: updated_at_timezone_status
+      data_tests:
+      - not_null
+      - accepted_values:
+          arguments:
+            values: *id001
+    - name: create_user
+    - name: mod_user
+    - name: source_timezone
+    - name: _run_id
+      data_tests:
+      - not_null
+    - name: _ingested_at
+      data_tests:
+      - not_null
+  - name: stg_wms_material_uom
+    description: Current WMS material_uom records; source types enforced.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - material_id
+              - uom_code
+    columns:
+    - name: material_id
+      data_tests:
+      - not_null
+    - name: uom_code
+      data_tests:
+      - not_null
+    - name: qty_per_uom
+    - name: weight
+    - name: length
+    - name: width
+    - name: height
+    - name: updated_at_local
+    - name: updated_at_utc
+    - name: updated_at_timezone_status
+      data_tests:
+      - not_null
+      - accepted_values:
+          arguments:
+            values: *id001
+    - name: source_timezone
+    - name: _run_id
+      data_tests:
+      - not_null
+    - name: _ingested_at
+      data_tests:
+      - not_null
+  - name: stg_wms_carrier
+    description: Current WMS carrier records; source types enforced.
+    columns:
+    - name: carrier_id
+      data_tests:
+      - not_null
+      - unique
+    - name: scac
+    - name: carrier_name
+    - name: mode
+    - name: is_active
+    - name: updated_at_local
+    - name: updated_at_utc
+    - name: updated_at_timezone_status
+      data_tests:
+      - not_null
+      - accepted_values:
+          arguments:
+            values: *id001
+    - name: source_timezone
+    - name: _run_id
+      data_tests:
+      - not_null
+    - name: _ingested_at
+      data_tests:
+      - not_null
+  - name: stg_wms_carrier_service
+    description: Current WMS carrier_service records; source types enforced.
+    columns:
+    - name: service_id
+      data_tests:
+      - not_null
+      - unique
+    - name: carrier_id
+    - name: service_code
+    - name: service_name
+    - name: transit_days_min
+    - name: transit_days_max
+    - name: is_active
+    - name: updated_at_local
+    - name: updated_at_utc
+    - name: updated_at_timezone_status
+      data_tests:
+      - not_null
+      - accepted_values:
+          arguments:
+            values: *id001
+    - name: source_timezone
+    - name: _run_id
+      data_tests:
+      - not_null
+    - name: _ingested_at
+      data_tests:
+      - not_null
+  - name: stg_wms_asn_header
+    description: Current WMS asn_header records; source types enforced.
+    columns:
+    - name: asn_id
+      data_tests:
+      - not_null
+      - unique
+    - name: asn_nbr
+    - name: owner_id
+    - name: warehouse_id
+    - name: supplier_name
+    - name: source
+    - name: expected_date
+    - name: asn_status
+    - name: created_at_local
+    - name: created_at_utc
+    - name: created_at_timezone_status
+      data_tests:
+      - not_null
+      - accepted_values:
+          arguments:
+            values: *id001
+    - name: updated_at_local
+    - name: updated_at_utc
+    - name: updated_at_timezone_status
+      data_tests:
+      - not_null
+      - accepted_values:
+          arguments:
+            values: *id001
+    - name: source_timezone
+    - name: _run_id
+      data_tests:
+      - not_null
+    - name: _ingested_at
+      data_tests:
+      - not_null
+  - name: stg_wms_asn_line
+    description: Current WMS asn_line records; source types enforced.
+    data_tests:
+    - dbt_utils.unique_combination_of_columns:
+        arguments:
+          combination_of_columns:
+            - asn_id
+            - line_nbr
+    columns:
+    - name: asn_id
+      data_tests:
+      - not_null
+    - name: line_nbr
+      data_tests:
+      - not_null
+    - name: material_id
+    - name: expected_qty
+    - name: uom
+    - name: lot_nbr
+    - name: expiry_date
+    - name: _run_id
+      data_tests:
+      - not_null
+    - name: _ingested_at
+      data_tests:
+      - not_null
+  - name: stg_wms_receipt_header
+    description: Current WMS receipt_header records; source types enforced.
+    columns:
+    - name: receipt_id
+      data_tests:
+      - not_null
+      - unique
+    - name: receipt_nbr
+    - name: asn_id
+    - name: owner_id
+    - name: warehouse_id
+    - name: dock_door
+    - name: trailer_nbr
+    - name: arrived_at_local
+    - name: arrived_at_utc
+    - name: arrived_at_timezone_status
+      data_tests:
+      - not_null
+      - accepted_values:
+          arguments:
+            values: *id001
+    - name: started_at_local
+    - name: started_at_utc
+    - name: started_at_timezone_status
+      data_tests:
+      - not_null
+      - accepted_values:
+          arguments:
+            values: *id001
+    - name: completed_at_local
+    - name: completed_at_utc
+    - name: completed_at_timezone_status
+      data_tests:
+      - not_null
+      - accepted_values:
+          arguments:
+            values: *id001
+    - name: receipt_status
+    - name: created_at_local
+    - name: created_at_utc
+    - name: created_at_timezone_status
+      data_tests:
+      - not_null
+      - accepted_values:
+          arguments:
+            values: *id001
+    - name: updated_at_local
+    - name: updated_at_utc
+    - name: updated_at_timezone_status
+      data_tests:
+      - not_null
+      - accepted_values:
+          arguments:
+            values: *id001
+    - name: source_timezone
+    - name: _run_id
+      data_tests:
+      - not_null
+    - name: _ingested_at
+      data_tests:
+      - not_null
+  - name: stg_wms_receipt_line
+    description: Current WMS receipt_line records; source types enforced.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - receipt_id
+              - line_nbr
+    columns:
+    - name: receipt_id
+      data_tests:
+      - not_null
+    - name: line_nbr
+      data_tests:
+      - not_null
+    - name: material_id
+    - name: lpn_id
+    - name: received_qty
+    - name: damaged_qty
+    - name: uom
+    - name: lot_nbr
+    - name: expiry_date
+    - name: received_at_local
+    - name: received_at_utc
+    - name: received_at_timezone_status
+      data_tests:
+      - not_null
+      - accepted_values:
+          arguments:
+            values: *id001
+    - name: received_by
+    - name: source_timezone
+    - name: _run_id
+      data_tests:
+      - not_null
+    - name: _ingested_at
+      data_tests:
+      - not_null
+  - name: stg_wms_license_plate
+    description: Current WMS license_plate records; source types enforced.
+    columns:
+    - name: lpn_id
+      data_tests:
+      - not_null
+      - unique
+    - name: lpn_nbr
+    - name: warehouse_id
+    - name: location_id
+    - name: lpn_type
+    - name: lpn_status
+    - name: created_at_local
+    - name: created_at_utc
+    - name: created_at_timezone_status
+      data_tests:
+      - not_null
+      - accepted_values:
+          arguments:
+            values: *id001
+    - name: updated_at_local
+    - name: updated_at_utc
+    - name: updated_at_timezone_status
+      data_tests:
+      - not_null
+      - accepted_values:
+          arguments:
+            values: *id001
+    - name: source_timezone
+    - name: _run_id
+      data_tests:
+      - not_null
+    - name: _ingested_at
+      data_tests:
+      - not_null
+  - name: stg_wms_inventory
+    description: Current WMS inventory records; source types enforced.
+    columns:
+    - name: inventory_id
+      data_tests:
+      - not_null
+      - unique
+    - name: warehouse_id
+    - name: location_id
+    - name: lpn_id
+    - name: owner_id
+    - name: material_id
+    - name: lot_nbr
+    - name: expiry_date
+    - name: qty_on_hand
+    - name: qty_allocated
+    - name: inv_status
+    - name: hold_reason
+    - name: received_date
+    - name: created_at_local
+    - name: created_at_utc
+    - name: created_at_timezone_status
+      data_tests:
+      - not_null
+      - accepted_values:
+          arguments:
+            values: *id001
+    - name: updated_at_local
+    - name: updated_at_utc
+    - name: updated_at_timezone_status
+      data_tests:
+      - not_null
+      - accepted_values:
+          arguments:
+            values: *id001
+    - name: source_timezone
+    - name: _run_id
+      data_tests:
+      - not_null
+    - name: _ingested_at
+      data_tests:
+      - not_null
+  - name: stg_wms_inventory_txn
+    description: Current WMS inventory_txn records; source types enforced.
+    columns:
+    - name: txn_id
+      data_tests:
+      - not_null
+      - unique
+    - name: txn_at_local
+    - name: txn_at_utc
+    - name: txn_at_timezone_status
+      data_tests:
+      - not_null
+      - accepted_values:
+          arguments:
+            values: *id001
+    - name: warehouse_id
+    - name: owner_id
+    - name: material_id
+    - name: txn_type
+    - name: qty
+    - name: from_location_id
+    - name: to_location_id
+    - name: lpn_id
+    - name: lot_nbr
+    - name: reason_code
+    - name: ref_type
+    - name: ref_id
+    - name: user_id
+    - name: created_at_local
+    - name: created_at_utc
+    - name: created_at_timezone_status
+      data_tests:
+      - not_null
+      - accepted_values:
+          arguments:
+            values: *id001
+    - name: source_timezone
+    - name: _run_id
+      data_tests:
+      - not_null
+    - name: _ingested_at
+      data_tests:
+      - not_null
+  - name: stg_wms_order_header
+    description: Current WMS order_header records; source types enforced.
+    columns:
+    - name: order_id
+      data_tests:
+      - not_null
+      - unique
+    - name: order_nbr
+    - name: owner_id
+    - name: warehouse_id
+    - name: client_order_ref
+    - name: order_type
+    - name: channel
+    - name: order_status
+    - name: priority
+    - name: ordered_at_local
+    - name: ordered_at_utc
+    - name: ordered_at_timezone_status
+      data_tests:
+      - not_null
+      - accepted_values:
+          arguments:
+            values: *id001
+    - name: received_at_local
+    - name: received_at_utc
+    - name: received_at_timezone_status
+      data_tests:
+      - not_null
+      - accepted_values:
+          arguments:
+            values: *id001
+    - name: requested_ship_date
+    - name: carrier_service_id
+    - name: is_residential
+    - name: total_lines
+    - name: total_units
+    - name: cancel_reason
+    - name: created_at_local
+    - name: created_at_utc
+    - name: created_at_timezone_status
+      data_tests:
+      - not_null
+      - accepted_values:
+          arguments:
+            values: *id001
+    - name: updated_at_local
+    - name: updated_at_utc
+    - name: updated_at_timezone_status
+      data_tests:
+      - not_null
+      - accepted_values:
+          arguments:
+            values: *id001
+    - name: create_user
+    - name: mod_user
+    - name: source_timezone
+    - name: _run_id
+      data_tests:
+      - not_null
+    - name: _ingested_at
+      data_tests:
+      - not_null
+  - name: stg_wms_order_line
+    description: Current WMS order_line records; source types enforced.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - order_id
+              - line_nbr
+
+    columns:
+    - name: order_id
+      data_tests:
+      - not_null
+    - name: line_nbr
+      data_tests:
+      - not_null
+    - name: material_id
+    - name: ordered_qty
+    - name: allocated_qty
+    - name: picked_qty
+    - name: shipped_qty
+    - name: uom
+    - name: unit_price
+    - name: line_status
+    - name: _run_id
+      data_tests:
+      - not_null
+    - name: _ingested_at
+      data_tests:
+      - not_null
+  - name: stg_wms_task
+    description: Current WMS task records; source types enforced.
+    columns:
+    - name: task_id
+      data_tests:
+      - not_null
+      - unique
+    - name: warehouse_id
+    - name: task_type
+    - name: task_status
+    - name: priority
+    - name: order_id
+    - name: order_line_nbr
+    - name: receipt_id
+    - name: material_id
+    - name: qty
+    - name: from_location_id
+    - name: to_location_id
+    - name: assigned_user_id
+    - name: created_at_local
+    - name: created_at_utc
+    - name: created_at_timezone_status
+      data_tests:
+      - not_null
+      - accepted_values:
+          arguments:
+            values: *id001
+    - name: assigned_at_local
+    - name: assigned_at_utc
+    - name: assigned_at_timezone_status
+      data_tests:
+      - not_null
+      - accepted_values:
+          arguments:
+            values: *id001
+    - name: started_at_local
+    - name: started_at_utc
+    - name: started_at_timezone_status
+      data_tests:
+      - not_null
+      - accepted_values:
+          arguments:
+            values: *id001
+    - name: completed_at_local
+    - name: completed_at_utc
+    - name: completed_at_timezone_status
+      data_tests:
+      - not_null
+      - accepted_values:
+          arguments:
+            values: *id001
+    - name: updated_at_local
+    - name: updated_at_utc
+    - name: updated_at_timezone_status
+      data_tests:
+      - not_null
+      - accepted_values:
+          arguments:
+            values: *id001
+    - name: source_timezone
+    - name: _run_id
+      data_tests:
+      - not_null
+    - name: _ingested_at
+      data_tests:
+      - not_null
+  - name: stg_wms_shipment
+    description: Current WMS shipment records; source types enforced.
+    columns:
+    - name: shipment_id
+      data_tests:
+      - not_null
+      - unique
+    - name: shipment_nbr
+    - name: order_id
+    - name: warehouse_id
+    - name: carrier_service_id
+    - name: scac
+    - name: tracking_nbr
+    - name: bol_nbr
+    - name: ship_at_local
+    - name: ship_at_utc
+    - name: ship_at_timezone_status
+      data_tests:
+      - not_null
+      - accepted_values:
+          arguments:
+            values: *id001
+    - name: shipment_status
+    - name: total_weight
+    - name: weight_uom
+    - name: carton_count
+    - name: freight_charge_est
+    - name: currency
+    - name: created_at_local
+    - name: created_at_utc
+    - name: created_at_timezone_status
+      data_tests:
+      - not_null
+      - accepted_values:
+          arguments:
+            values: *id001
+    - name: updated_at_local
+    - name: updated_at_utc
+    - name: updated_at_timezone_status
+      data_tests:
+      - not_null
+      - accepted_values:
+          arguments:
+            values: *id001
+    - name: source_timezone
+    - name: _run_id
+      data_tests:
+      - not_null
+    - name: _ingested_at
+      data_tests:
+      - not_null
+  - name: stg_wms_shipment_carton
+    description: Current WMS shipment_carton records; source types enforced.
+    columns:
+    - name: carton_id
+      data_tests:
+      - not_null
+      - unique
+    - name: shipment_id
+    - name: carton_nbr
+    - name: tracking_nbr
+    - name: weight
+    - name: length
+    - name: width
+    - name: height
+    - name: dim_uom
+    - name: created_at_local
+    - name: created_at_utc
+    - name: created_at_timezone_status
+      data_tests:
+      - not_null
+      - accepted_values:
+          arguments:
+            values: *id001
+    - name: updated_at_local
+    - name: updated_at_utc
+    - name: updated_at_timezone_status
+      data_tests:
+      - not_null
+      - accepted_values:
+          arguments:
+            values: *id001
+    - name: source_timezone
+    - name: _run_id
+      data_tests:
+      - not_null
+    - name: _ingested_at
+      data_tests:
+      - not_null
+  - name: stg_wms_cycle_count
+    description: Current WMS cycle_count records; source types enforced.
+    columns:
+    - name: count_id
+      data_tests:
+      - not_null
+      - unique
+    - name: warehouse_id
+    - name: location_id
+    - name: material_id
+    - name: lot_nbr
+    - name: system_qty
+    - name: counted_qty
+    - name: variance_qty
+    - name: count_at_local
+    - name: count_at_utc
+    - name: count_at_timezone_status
+      data_tests:
+      - not_null
+      - accepted_values:
+          arguments:
+            values: *id001
+    - name: counted_by
+    - name: count_status
+    - name: approved_by
+    - name: created_at_local
+    - name: created_at_utc
+    - name: created_at_timezone_status
+      data_tests:
+      - not_null
+      - accepted_values:
+          arguments:
+            values: *id001
+    - name: updated_at_local
+    - name: updated_at_utc
+    - name: updated_at_timezone_status
+      data_tests:
+      - not_null
+      - accepted_values:
+          arguments:
+            values: *id001
+    - name: source_timezone
+    - name: _run_id
+      data_tests:
+      - not_null
+    - name: _ingested_at
+      data_tests:
+      - not_null
+  - name: stg_wms_return_header
+    description: Current WMS return_header records; source types enforced.
+    columns:
+    - name: return_id
+      data_tests:
+      - not_null
+      - unique
+    - name: rma_nbr
+    - name: owner_id
+    - name: warehouse_id
+    - name: original_order_id
+    - name: carrier_tracking_nbr
+    - name: received_at_local
+    - name: received_at_utc
+    - name: received_at_timezone_status
+      data_tests:
+      - not_null
+      - accepted_values:
+          arguments:
+            values: *id001
+    - name: return_status
+    - name: created_at_local
+    - name: created_at_utc
+    - name: created_at_timezone_status
+      data_tests:
+      - not_null
+      - accepted_values:
+          arguments:
+            values: *id001
+    - name: updated_at_local
+    - name: updated_at_utc
+    - name: updated_at_timezone_status
+      data_tests:
+      - not_null
+      - accepted_values:
+          arguments:
+            values: *id001
+    - name: source_timezone
+    - name: _run_id
+      data_tests:
+      - not_null
+    - name: _ingested_at
+      data_tests:
+      - not_null
+  - name: stg_wms_return_line
+    description: Current WMS return_line records; source types enforced.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - return_id
+              - line_nbr
+    columns:
+    - name: return_id
+      data_tests:
+      - not_null
+    - name: line_nbr
+      data_tests:
+      - not_null
+    - name: material_id
+    - name: qty
+    - name: reason_code
+    - name: disposition
+    - name: _run_id
+      data_tests:
+      - not_null
+    - name: _ingested_at
+      data_tests:
+      - not_null
+  - name: stg_wms_app_user
+    description: Current WMS app_user records; source types enforced.
+    columns:
+    - name: user_id
+      data_tests:
+      - not_null
+      - unique
+    - name: username
+    - name: first_name
+    - name: last_name
+    - name: personnel_nbr
+    - name: warehouse_id
+    - name: user_role
+    - name: shift
+    - name: hire_date
+    - name: term_date
+    - name: is_active
+    - name: created_at_local
+    - name: created_at_utc
+    - name: created_at_timezone_status
+      data_tests:
+      - not_null
+      - accepted_values:
+          arguments:
+            values: *id001
+    - name: updated_at_local
+    - name: updated_at_utc
+    - name: updated_at_timezone_status
+      data_tests:
+      - not_null
+      - accepted_values:
+          arguments:
+            values: *id001
+    - name: source_timezone
+    - name: _run_id
+      data_tests:
+      - not_null
+    - name: _ingested_at
+      data_tests:
+      - not_null
+  - name: stg_wms_billing_rate
+    description: Current WMS billing_rate records; source types enforced.
+    columns:
+    - name: rate_id
+      data_tests:
+      - not_null
+      - unique
+    - name: owner_id
+    - name: warehouse_id
+    - name: charge_code
+    - name: rate
+    - name: rate_uom
+    - name: currency
+    - name: effective_date
+    - name: updated_at_local
+    - name: updated_at_utc
+    - name: updated_at_timezone_status
+      data_tests:
+      - not_null
+      - accepted_values:
+          arguments:
+            values: *id001
+    - name: mod_user
+    - name: source_timezone
+    - name: _run_id
+      data_tests:
+      - not_null
+    - name: _ingested_at
+      data_tests:
+      - not_null
+  - name: stg_wms_billing_record
+    description: Current WMS billing_record records; source types enforced.
+    columns:
+    - name: billing_id
+      data_tests:
+      - not_null
+      - unique
+    - name: owner_id
+    - name: warehouse_id
+    - name: charge_code
+    - name: activity_date
+    - name: qty
+    - name: rate
+    - name: amount
+    - name: currency
+    - name: ref_type
+    - name: ref_id
+    - name: billing_status
+    - name: invoice_ref
+    - name: created_at_local
+    - name: created_at_utc
+    - name: created_at_timezone_status
+      data_tests:
+      - not_null
+      - accepted_values:
+          arguments:
+            values: *id001
+    - name: updated_at_local
+    - name: updated_at_utc
+    - name: updated_at_timezone_status
+      data_tests:
+      - not_null
+      - accepted_values:
+          arguments:
+            values: *id001
+    - name: source_timezone
+    - name: _run_id
+      data_tests:
+      - not_null
+    - name: _ingested_at
+      data_tests:
+      - not_null
+  - name: stg_wms_sys_release
+    description: Current WMS sys_release records; source types enforced.
+    columns:
+    - name: release_id
+      data_tests:
+      - not_null
+      - unique
+    - name: version
+    - name: released_at_local
+    - name: released_at_utc
+    - name: released_at_timezone_status
+      data_tests:
+      - not_null
+      - accepted_values:
+          arguments:
+            values: *id001
+    - name: notes
+    - name: source_timezone
+    - name: _run_id
+      data_tests:
+      - not_null
+    - name: _ingested_at
+      data_tests:
+      - not_null

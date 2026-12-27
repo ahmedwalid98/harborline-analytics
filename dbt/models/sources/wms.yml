@@ -1,0 +1,425 @@
+version: 2
+sources:
+- name: wms
+  database: harborline_{{ target.name }}
+  schema: bronze
+  tables:
+  - name: warehouse
+    identifier: wms_warehouse
+    columns:
+    - name: warehouse_id
+    - name: warehouse_code
+    - name: warehouse_name
+    - name: address1
+    - name: city
+    - name: state_prov
+    - name: postal_code
+    - name: country_code
+    - name: time_zone
+    - name: weight_uom
+    - name: dim_uom
+    - name: is_active
+    - name: opened_date
+    - name: create_ts
+    - name: mod_ts
+  - name: zone
+    identifier: wms_zone
+    columns:
+    - name: zone_id
+    - name: warehouse_id
+    - name: zone_code
+    - name: zone_type
+    - name: temp_min_c
+    - name: temp_max_c
+    - name: is_active
+    - name: create_ts
+    - name: mod_ts
+  - name: location
+    identifier: wms_location
+    columns:
+    - name: location_id
+    - name: warehouse_id
+    - name: zone_id
+    - name: location_code
+    - name: aisle
+    - name: bay
+    - name: level
+    - name: position
+    - name: location_type
+    - name: max_weight
+    - name: max_volume
+    - name: is_active
+    - name: create_ts
+    - name: mod_ts
+  - name: owner
+    identifier: wms_owner
+    columns:
+    - name: owner_id
+    - name: owner_code
+    - name: owner_name
+    - name: owner_status
+    - name: vertical
+    - name: erp_account_nbr
+    - name: billing_currency
+    - name: primary_warehouse_id
+    - name: contact_name
+    - name: contact_email
+    - name: go_live_date
+    - name: create_ts
+    - name: mod_ts
+    - name: create_user
+    - name: mod_user
+  - name: owner_warehouse
+    identifier: wms_owner_warehouse
+    columns:
+    - name: owner_id
+    - name: warehouse_id
+    - name: active_from
+    - name: active_to
+  - name: material
+    identifier: wms_material
+    columns:
+    - name: material_id
+    - name: owner_id
+    - name: sku
+    - name: description
+    - name: upc
+    - name: base_uom
+    - name: unit_weight
+    - name: weight_uom
+    - name: unit_length
+    - name: unit_width
+    - name: unit_height
+    - name: dim_uom
+    - name: case_qty
+    - name: cases_per_pallet
+    - name: is_lot_controlled
+    - name: is_serial_controlled
+    - name: shelf_life_days
+    - name: temp_class
+    - name: hazmat_class
+    - name: unit_value
+    - name: country_of_origin
+    - name: hs_code
+    - name: material_status
+    - name: create_ts
+    - name: mod_ts
+    - name: create_user
+    - name: mod_user
+  - name: material_uom
+    identifier: wms_material_uom
+    columns:
+    - name: material_id
+    - name: uom_code
+    - name: qty_per_uom
+    - name: weight
+    - name: length
+    - name: width
+    - name: height
+    - name: mod_ts
+  - name: carrier
+    identifier: wms_carrier
+    columns:
+    - name: carrier_id
+    - name: scac
+    - name: carrier_name
+    - name: mode
+    - name: is_active
+    - name: mod_ts
+  - name: carrier_service
+    identifier: wms_carrier_service
+    columns:
+    - name: service_id
+    - name: carrier_id
+    - name: service_code
+    - name: service_name
+    - name: transit_days_min
+    - name: transit_days_max
+    - name: is_active
+    - name: mod_ts
+  - name: asn_header
+    identifier: wms_asn_header
+    columns:
+    - name: asn_id
+    - name: asn_nbr
+    - name: owner_id
+    - name: warehouse_id
+    - name: supplier_name
+    - name: source
+    - name: expected_date
+    - name: asn_status
+    - name: create_ts
+    - name: mod_ts
+  - name: asn_line
+    identifier: wms_asn_line
+    columns:
+    - name: asn_id
+    - name: line_nbr
+    - name: material_id
+    - name: expected_qty
+    - name: uom
+    - name: lot_nbr
+    - name: expiry_date
+  - name: receipt_header
+    identifier: wms_receipt_header
+    columns:
+    - name: receipt_id
+    - name: receipt_nbr
+    - name: asn_id
+    - name: owner_id
+    - name: warehouse_id
+    - name: dock_door
+    - name: trailer_nbr
+    - name: arrived_ts
+    - name: started_ts
+    - name: completed_ts
+    - name: receipt_status
+    - name: create_ts
+    - name: mod_ts
+  - name: receipt_line
+    identifier: wms_receipt_line
+    columns:
+    - name: receipt_id
+    - name: line_nbr
+    - name: material_id
+    - name: lpn_id
+    - name: received_qty
+    - name: damaged_qty
+    - name: uom
+    - name: lot_nbr
+    - name: expiry_date
+    - name: received_ts
+    - name: received_by
+  - name: license_plate
+    identifier: wms_license_plate
+    columns:
+    - name: lpn_id
+    - name: lpn_nbr
+    - name: warehouse_id
+    - name: location_id
+    - name: lpn_type
+    - name: lpn_status
+    - name: create_ts
+    - name: mod_ts
+  - name: inventory
+    identifier: wms_inventory
+    columns:
+    - name: inventory_id
+    - name: warehouse_id
+    - name: location_id
+    - name: lpn_id
+    - name: owner_id
+    - name: material_id
+    - name: lot_nbr
+    - name: expiry_date
+    - name: qty_on_hand
+    - name: qty_allocated
+    - name: inv_status
+    - name: hold_reason
+    - name: received_date
+    - name: create_ts
+    - name: mod_ts
+  - name: inventory_txn
+    identifier: wms_inventory_txn
+    columns:
+    - name: txn_id
+    - name: txn_ts
+    - name: warehouse_id
+    - name: owner_id
+    - name: material_id
+    - name: txn_type
+    - name: qty
+    - name: from_location_id
+    - name: to_location_id
+    - name: lpn_id
+    - name: lot_nbr
+    - name: reason_code
+    - name: ref_type
+    - name: ref_id
+    - name: user_id
+    - name: create_ts
+  - name: order_header
+    identifier: wms_order_header
+    columns:
+    - name: order_id
+    - name: order_nbr
+    - name: owner_id
+    - name: warehouse_id
+    - name: client_order_ref
+    - name: order_type
+    - name: channel
+    - name: order_status
+    - name: priority
+    - name: ordered_ts
+    - name: received_ts
+    - name: requested_ship_date
+    - name: carrier_service_id
+    - name: is_residential
+    - name: total_lines
+    - name: total_units
+    - name: cancel_reason
+    - name: create_ts
+    - name: mod_ts
+    - name: create_user
+    - name: mod_user
+  - name: order_line
+    identifier: wms_order_line
+    columns:
+    - name: order_id
+    - name: line_nbr
+    - name: material_id
+    - name: ordered_qty
+    - name: allocated_qty
+    - name: picked_qty
+    - name: shipped_qty
+    - name: uom
+    - name: unit_price
+    - name: line_status
+  - name: task
+    identifier: wms_task
+    columns:
+    - name: task_id
+    - name: warehouse_id
+    - name: task_type
+    - name: task_status
+    - name: priority
+    - name: order_id
+    - name: order_line_nbr
+    - name: receipt_id
+    - name: material_id
+    - name: qty
+    - name: from_location_id
+    - name: to_location_id
+    - name: assigned_user_id
+    - name: created_ts
+    - name: assigned_ts
+    - name: started_ts
+    - name: completed_ts
+    - name: mod_ts
+  - name: shipment
+    identifier: wms_shipment
+    columns:
+    - name: shipment_id
+    - name: shipment_nbr
+    - name: order_id
+    - name: warehouse_id
+    - name: carrier_service_id
+    - name: scac
+    - name: tracking_nbr
+    - name: bol_nbr
+    - name: ship_ts
+    - name: shipment_status
+    - name: total_weight
+    - name: weight_uom
+    - name: carton_count
+    - name: freight_charge_est
+    - name: currency
+    - name: create_ts
+    - name: mod_ts
+  - name: shipment_carton
+    identifier: wms_shipment_carton
+    columns:
+    - name: carton_id
+    - name: shipment_id
+    - name: carton_nbr
+    - name: tracking_nbr
+    - name: weight
+    - name: length
+    - name: width
+    - name: height
+    - name: dim_uom
+    - name: create_ts
+    - name: mod_ts
+  - name: cycle_count
+    identifier: wms_cycle_count
+    columns:
+    - name: count_id
+    - name: warehouse_id
+    - name: location_id
+    - name: material_id
+    - name: lot_nbr
+    - name: system_qty
+    - name: counted_qty
+    - name: variance_qty
+    - name: count_ts
+    - name: counted_by
+    - name: count_status
+    - name: approved_by
+    - name: create_ts
+    - name: mod_ts
+  - name: return_header
+    identifier: wms_return_header
+    columns:
+    - name: return_id
+    - name: rma_nbr
+    - name: owner_id
+    - name: warehouse_id
+    - name: original_order_id
+    - name: carrier_tracking_nbr
+    - name: received_ts
+    - name: return_status
+    - name: create_ts
+    - name: mod_ts
+  - name: return_line
+    identifier: wms_return_line
+    columns:
+    - name: return_id
+    - name: line_nbr
+    - name: material_id
+    - name: qty
+    - name: reason_code
+    - name: disposition
+  - name: app_user
+    identifier: wms_app_user
+    columns:
+    - name: user_id
+    - name: username
+    - name: first_name
+    - name: last_name
+    - name: personnel_nbr
+    - name: warehouse_id
+    - name: user_role
+    - name: shift
+    - name: hire_date
+    - name: term_date
+    - name: is_active
+    - name: create_ts
+    - name: mod_ts
+  - name: billing_rate
+    identifier: wms_billing_rate
+    columns:
+    - name: rate_id
+    - name: owner_id
+    - name: warehouse_id
+    - name: charge_code
+    - name: rate
+    - name: rate_uom
+    - name: currency
+    - name: effective_date
+    - name: mod_ts
+    - name: mod_user
+  - name: billing_record
+    identifier: wms_billing_record
+    columns:
+    - name: billing_id
+    - name: owner_id
+    - name: warehouse_id
+    - name: charge_code
+    - name: activity_date
+    - name: qty
+    - name: rate
+    - name: amount
+    - name: currency
+    - name: ref_type
+    - name: ref_id
+    - name: billing_status
+    - name: invoice_ref
+    - name: create_ts
+    - name: mod_ts
+  - name: sys_release
+    identifier: wms_sys_release
+    columns:
+    - name: release_id
+    - name: version
+    - name: released_ts
+    - name: notes

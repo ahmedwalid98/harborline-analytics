@@ -5,34 +5,40 @@ target: dev
 
 tables:
 
-#  - schema: wms
-#    name: owner_warehouse
-#    load_mode: full
-#
-#  - schema: wms
-#    name: sys_release
-#    load_mode: full
-#
-#  - schema: wms
-#    name: carrier_service
-#    load_mode: full
+  - schema: wms
+    database: wms
+    name: owner_warehouse
+    load_mode: full
+
+  - schema: wms
+    database: wms
+    name: sys_release
+    load_mode: full
+
+  - schema: wms
+    database: wms
+    name: carrier_service
+    load_mode: full
 
   - database: wms
     schema: wms
     name: warehouse
     load_mode: full
 
- # - schema: wms
- #   name: carrier
- #   load_mode: full
-#
- # - schema: wms
- #   name: zone
- #   load_mode: full
-#
- # - schema: wms
- #   name: owner
- #   load_mode: full
+  - schema: wms
+    database: wms
+    name: carrier
+    load_mode: full
+
+  - schema: wms
+    database: wms
+    name: zone
+    load_mode: full
+
+  - schema: wms
+    database: wms
+    name: owner
+    load_mode: full
   - database: wms
     schema: wms
     name: app_user
@@ -43,90 +49,110 @@ tables:
     name: billing_rate
     load_mode: full
 
-  #- schema: wms
-  #  name: location
-  #  load_mode: full
-#
-  #- schema: wms
-  #  name: asn_header
-  #  load_mode: full
-#
-  #- schema: wms
-  #  name: receipt_header
-  #  load_mode: full
+  - schema: wms
+    database: wms
+    name: location
+    load_mode: full
 
-#  - schema: wms
-#    name: material_uom
-#    load_mode: full
-#
-#  - schema: wms
-#    name: material
-#    load_mode: full
-#
-#  - schema: wms
-#    name: inventory
-#    load_mode: full
-#
-#  - schema: wms
-#    name: return_line
-#    load_mode: full
-#
-#
-#  - schema: wms
-#    name: return_header
-#    load_mode: full
-#
-#  - schema: wms
-#    name: cycle_count
-#    load_mode: full
-#
-#  - schema: wms
-#    name: asn_line
-#    load_mode: full
-#
-#  - schema: wms
-#    name: receipt_line
-#    load_mode: full
+  - schema: wms
+    database: wms
+    name: asn_header
+    load_mode: full
 
-#  - schema: wms
-#    name: license_plate
-#    load_mode: incremental
-#    watermark_column: mod_ts
-#    warehouse_column: warehouse_id
-#    overlap_minutes: 30
-#    hashed_columns: "*"
-#    columns: "*"
-#
-#  - schema: wms
-#    name: shipment_carton
-#    load_mode: incremental
-#    watermark_column: mod_ts
-#    overlap_minutes: 30
-#    hashed_columns: "*"
-#    columns: "*"
-#    warehouse_join:
-#        table: shipment
-#        source_key: shipment_id
-#        parent_key: shipment_id
-#        warehouse_column: warehouse_id
-#
-#  - schema: wms
-#    name: shipment
-#    load_mode: incremental
-#    watermark_column: mod_ts
-#    warehouse_column: warehouse_id
-#    overlap_minutes: 30
-#    hashed_columns: "*"
-#    columns: "*"
-#
-#  - schema: wms
-#    name: task
-#    load_mode: incremental
-#    watermark_column: mod_ts
-#    warehouse_column: warehouse_id
-#    hashed_columns: "*"
-#    overlap_minutes: 30
-#    columns: "*"
+  - schema: wms
+    database: wms
+    name: receipt_header
+    load_mode: full
+
+  - schema: wms
+    database: wms
+    name: material_uom
+    load_mode: full
+
+  - schema: wms
+    database: wms
+    name: material
+    load_mode: full
+
+  - schema: wms
+    database: wms
+    name: inventory
+    load_mode: full
+
+  - schema: wms
+    database: wms
+    name: return_line
+    load_mode: full
+
+
+  - schema: wms
+    database: wms
+    name: return_header
+    load_mode: full
+
+  - schema: wms
+    database: wms
+    name: cycle_count
+    load_mode: full
+
+  - schema: wms
+    database: wms
+    name: asn_line
+    load_mode: full
+
+  - schema: wms
+    database: wms
+    name: receipt_line
+    load_mode: full
+
+  - schema: wms
+    database: wms
+    name: license_plate
+    load_mode: incremental
+    watermark_column: mod_ts
+    warehouse_column: warehouse_id
+    overlap_minutes: 30
+    hashed_columns: "*"
+    columns: "*"
+    initial_watermark_utc: "2026-01-01T00:00:00+00:00"
+
+  - schema: wms
+    database: wms
+    name: shipment_carton
+    load_mode: incremental
+    watermark_column: mod_ts
+    overlap_minutes: 30
+    hashed_columns: "*"
+    initial_watermark_utc: "2026-01-01T00:00:00+00:00"
+    columns: "*"
+    warehouse_join:
+        table: shipment
+        source_key: shipment_id
+        parent_key: shipment_id
+        warehouse_column: warehouse_id
+
+  - schema: wms
+    database: wms
+    name: shipment
+    load_mode: incremental
+    watermark_column: mod_ts
+    warehouse_column: warehouse_id
+    overlap_minutes: 30
+    hashed_columns: "*"
+    columns: "*"
+    initial_watermark_utc: "2026-01-01T00:00:00+00:00"
+
+  - schema: wms
+    database: wms
+    name: task
+    load_mode: incremental
+    watermark_column: mod_ts
+    warehouse_column: warehouse_id
+    hashed_columns: "*"
+    overlap_minutes: 30
+    columns: "*"
+    initial_watermark_utc: "2026-01-01T00:00:00+00:00"
+
   - database: wms
     schema: wms
     name: order_header
@@ -157,13 +183,25 @@ tables:
     initial_watermark_utc: "2026-01-01T00:00:00+00:00"
     columns: "*"
 
-#  - schema: wms
-#    name: order_line
-#    load_mode: parent_incremental
-#
-#  - schema: wms
-#    name: inventory_txn
-#    load_mode: parent_incremental
+  - database: wms
+    schema: wms
+    name: order_line
+    load_mode: full
+    columns: "*"
+    initial_watermark_utc: "2026-01-01T00:00:00+00:00"
+
+
+
+  - database: wms
+    schema: wms
+    name: inventory_txn
+    load_mode: incremental
+    watermark_column: create_ts
+    warehouse_column: warehouse_id
+    overlap_minutes: 30
+    hashed_columns: "*"
+    initial_watermark_utc: "2026-01-01T00:00:00+00:00"
+    columns: "*"
 
   - database: ax2012
     schema: dbo
