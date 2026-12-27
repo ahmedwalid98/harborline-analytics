@@ -1,0 +1,33 @@
+name: harborline
+version: "1.0.0"
+
+profile: dbt
+
+seed-paths: ["seeds"]
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+models:
+  harborline:
+    +static_analysis: strict
+
+    silver:
+      +schema: silver
+      +materialized: table
+
+      intermediate:
+        +materialized: view
+
+    gold:
+      +schema: gold
+      +materialized: table
+
+seeds:
+  harborline:
+    +schema: silver

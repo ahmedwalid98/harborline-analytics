@@ -1,0 +1,11 @@
+sources:
+  - name: ingestion
+    database: "harborline_{{ target.name }}"
+    schema: bronze
+
+    tables:
+      - name: ingestion_runs
+        description: >
+          Successfully validated ingestion runs, including
+          extraction counts, snapshot timestamps, scope,
+          and completion metadata.
